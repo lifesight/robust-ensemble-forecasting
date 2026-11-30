@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Regenerates every result and figure in the paper from the deposited forecasts.
-# Base-model fitting is not included: forecasts/ holds inputs, not outputs.
+# Base-model fitting is not run here: forecasts/ holds its deposited output, which
+# code/fitting/reproduce_forecasts.ipynb regenerates on Google Colab.
 set -euo pipefail
 cd "$(dirname "$0")"
 

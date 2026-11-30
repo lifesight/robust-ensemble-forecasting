@@ -19,7 +19,7 @@ Data, forecasts and analysis code for *Robust Ensemble Forecasting in Practice: 
 data/        corpus, candidate manifest, and the summary losses the analysis reads
 forecasts/   per-cell, per-day forecasts for all 293 evaluated cells (297 files)
 results/     derived per-cell metrics, leaderboard, bootstrap and unit-level outputs
-code/        analysis and figure scripts
+code/        analysis and figure scripts; code/fitting/ regenerates the forecasts
 figures/     the ten figures as they appear in the paper (PNG + PDF)
 paper/       LaTeX source and the PDF it builds
 ```
@@ -30,7 +30,13 @@ paper/       LaTeX source and the PDF it builds
 
 **Re-derivable from the public source.** The qualified corpus and the candidate manifest follow from the source dataset through `code/qualify.py`; see [Source data](#source-data).
 
-**Not reproducible from released code: the forecasts themselves.** They were produced with a pre-release version of [Horizon](https://github.com/Lifesight-Software-Pvt-Ltd/horizon). Its public history at commit [`73127eb`](https://github.com/Lifesight-Software-Pvt-Ltd/horizon/tree/73127ebc46b87beaad64bcc9282727a7ee48cc41) (28 July 2026) records the model implementations, the hyperparameter grids in `horizon_forecaster/config/default_params.yaml`, the seeds, and the pinned dependency versions in `pyproject.toml`. The per-cell harness that split each series and issued forecasts from the end of its training window is not released. Horizon's first public release, 1.0.0, differs from that version in ways that change the forecasts: it refits on training and validation data before forecasting the test window, sizes the windows differently, and adds a trend term to SARIMAX on undifferenced series. The deposited forecasts are therefore the authoritative inputs; Section 7 of the paper discusses the SARIMAX point.
+**Reproducible in the recorded environment: the forecasts themselves.** [`code/fitting/reproduce_forecasts.ipynb`](code/fitting/reproduce_forecasts.ipynb) regenerates `forecasts/` from the corpus and checks the result against the deposit file by file. It uses [Horizon](https://github.com/Lifesight-Software-Pvt-Ltd/horizon) at commit [`73127eb`](https://github.com/Lifesight-Software-Pvt-Ltd/horizon/tree/73127ebc46b87beaad64bcc9282727a7ee48cc41) (28 July 2026), the version that produced the deposit. Its evaluation code is that of the original run's notebook, released after this repository was first published; only parts the run did not use were removed, and the computational code is unchanged. For every series and origin, Horizon selects hyperparameters by validation MAPE, refits each model on training and validation data, and forecasts the test window.
+
+Run the notebook on Google Colab with runtime version 2026.07; it gives the steps. In that environment it regenerates the deposit byte for byte. This was checked for 14 of the 99 series (42 cells, all five models), including the two that differed most when refitted in another environment, with validation MAPE agreeing to about 1e-16. Expect about 25 minutes per series, most of it for the Bayesian model. [`code/fitting/colab-2026.07-pip-freeze.txt`](code/fitting/colab-2026.07-pip-freeze.txt) records the full environment of that check. In other environments the notebook still runs, but forecasts can differ slightly, because small numerical differences in the underlying libraries can tip near-ties in hyperparameter selection. The notebook reports by how much. The deposited forecasts remain the inputs to the analysis.
+
+Two details of the original run are not visible in the deposit. First, Horizon takes the training share as a whole percentage, so the validation window it scores is between 3 days shorter and 7 days longer than the nominal 12% boundaries in `results/cell_split_boundaries.csv`. Second, the run also fitted the corrupt-spike series of Section 3.2, which was then excluded. Each series is fitted independently, so this has no effect on the others.
+
+Horizon's first public release, 1.0.0, is not a drop-in replacement for `73127eb`. It has a different interface and updated dependencies, and it changes several models, notably by adding a linear trend term to SARIMAX on undifferenced fits. Its forecasts therefore differ from the deposit.
 
 Validation-*window* forecasts are not retained by the pipeline, only validation-window summary losses (`data/validation_summary.csv`), which is what prevents the validation-MAE analysis listed as future work.
 
@@ -96,7 +102,7 @@ Two files in `results/` are deposited artefacts rather than pipeline outputs, be
 | `supp_terciles.py` | Tercile breakdown behind Table 4 |
 | `supp_tau.py` | Sensitivity of the screened rule to the competence floor tau (Caveats) |
 | `supp_stability.py` | Reproducibility of the test ranking across origins (Section 5.3); membership vs operator in the ablation (Section 5.8) |
-
+| `fitting/reproduce_forecasts.ipynb` | Regenerates `forecasts/` from the corpus on Google Colab and checks it against the deposit (not run by `run_all.sh`; see [What can and cannot be reproduced](#what-can-and-cannot-be-reproduced)) |
 The `supp_*` scripts print to stdout; only `supp_tau.py` also writes a file.
 
 ## Source data
