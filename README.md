@@ -102,8 +102,9 @@ Two files in `results/` are deposited artefacts rather than pipeline outputs, be
 | `supp_terciles.py` | Tercile breakdown behind Table 4 |
 | `supp_tau.py` | Sensitivity of the screened rule to the competence floor tau (Caveats) |
 | `supp_stability.py` | Reproducibility of the test ranking across origins (Section 5.3); membership vs operator in the ablation (Section 5.8) |
+| `supp_fforma.py` | Feature-based benchmarks FFORMA and FFORMS, full-panel and accumulating, with sensitivity and loss checks. Needs `xgboost` and `tsfeatures`; caches features in `code/.cache/` |
 | `fitting/reproduce_forecasts.ipynb` | Regenerates `forecasts/` from the corpus on Google Colab and checks it against the deposit (not run by `run_all.sh`; see [What can and cannot be reproduced](#what-can-and-cannot-be-reproduced)) |
-The `supp_*` scripts print to stdout; only `supp_tau.py` also writes a file.
+The `supp_*` scripts print to stdout; `supp_tau.py` and `supp_fforma.py` also write files to `results/`.
 
 ## Source data
 
@@ -165,6 +166,8 @@ Forecasts are stored **before** the non-negativity constraint of Section 4.2. Ap
 | `error_correlation_magnitude.csv` | The same for error magnitudes, reported for contrast only. |
 | `theta_percell.csv` | Theta benchmark per cell. |
 | `tau_sensitivity.csv` | Screened-rule accuracy and fallback rate across the competence floor tau. |
+| `fforma_percell.csv` | Per cell: RelMAE of FFORMA and FFORMS (full-panel and accumulating) next to the trimmed mean, CatBoost and per-series selection; pool size; full-panel FFORMA weights; the FFORMS pick. |
+| `fforma_summary.csv` | Summary statistics for those methods and paired Wilcoxon tests against the three references at cell, series and organisation level. |
 | `analysis_console_output.txt` | Full console output of the analysis run. |
 
 ## Table and figure map
@@ -178,6 +181,7 @@ Forecasts are stored **before** the non-negativity constraint of Section 4.2. Ap
 | Table 5 (de-duplication ablation) | `code/supp_ablation.py` | `forecasts/` |
 | Table 6 (unit of aggregation) | `code/analysis.py` | `results/unit_of_aggregation.csv` |
 | Table 7 (pooling gradient) | `code/supp_pooling.py` | `results/percell_validation_and_test_metrics.csv`, `cell_split_boundaries.csv` |
+| Feature-based benchmarks (FFORMA, FFORMS) | `code/supp_fforma.py` | `forecasts/`, `data/validation_summary.csv`, `results/percell_test_metrics.csv`, `cell_split_boundaries.csv` |
 | Figure 1 (winner rotation) | `code/figure01.py` | `results/percell_test_metrics.csv` |
 | Figure 2 (selection granularity) | `code/figure02.py` | `results/percell_validation_and_test_metrics.csv` |
 | Figure 3 (ensemble vs per-series) | `code/figure03.py` | `results/percell_test_metrics.csv` |
