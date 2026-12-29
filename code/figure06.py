@@ -17,16 +17,11 @@ mpl.rcParams.update({"figure.dpi":120,"savefig.dpi":300,"font.size":14,"font.fam
     "axes.spines.top":False,"axes.spines.right":False,"axes.grid":True,"grid.alpha":0.25,
     "axes.axisbelow":True,"legend.frameon":False,"axes.titlesize":16,"axes.labelsize":14})
 
-LABEL = {"ens_trimmed":"Ensemble (Trimmed)","ens_wtd":"Ensemble (Weighted)",
-         "ens_mean":"Ensemble (Mean)","ens_screened":"Ensemble (Screened ≥2)",
-         "catboost":"CatBoost = Global val-selected","sel_val":"Per-series val-selected",
-         "bayesianpymc":"BayesianPyMC","neuralprophet":"NeuralProphet","prophet":"Prophet",
-         "sarimax":"SARIMAX","theta":"Theta"}
+from methods_v2 import LABEL, RANKED, load_v2
 REC = "ens_trimmed"
 
-pc = pd.read_csv(RESULTS / "percell_test_metrics.csv")
-piv = pc.pivot_table(index=["series", "origin"], columns="method", values="skill")
-ORDER = [m for m in piv.columns if m != "sel_global"]
+piv = load_v2()
+ORDER = list(RANKED)
 M = piv[ORDER].values
 N, k = M.shape
 
@@ -53,7 +48,7 @@ meth = list(meanr.index)
 idx = [ORDER.index(m) for m in meth]
 F = frac[idx]
 
-fig, ax = plt.subplots(figsize=(13.2, 7.0))
+fig, ax = plt.subplots(figsize=(13.2, 9.4))
 cmap = plt.cm.RdYlGn_r
 left = np.zeros(len(meth))
 for r in range(k):

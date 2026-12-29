@@ -48,7 +48,7 @@ fig, ax = plt.subplots(1, 2, figsize=(14.4, 5.9), layout="constrained")
 # ---------------- left: hit rates
 a0 = ax[0]
 labels = ["Blind draw\n(1 of 5)", "Per-series selection\non validation",
-          "Constant rule:\nalways the portfolio leader"]
+          "Always CatBoost\n(best on the full panel)"]
 vals = [20.0, hit_cell / n * 100, hit_glob / n * 100]
 subs = ["expected", f"{hit_cell} of {n} cells", f"{hit_glob} of {n} cells"]
 cols = ["#bbbbbb", "#B07AA1", "#1a7a4f"]
@@ -62,7 +62,7 @@ for r, v, sub in zip(bars, vals, subs):
     a0.text(x, v + top * 0.015, sub, ha="center", va="bottom", fontsize=10, color="#666")
 a0.set_ylabel("Picks the eventual best model (% of cells)", fontsize=12.5)
 a0.tick_params(axis="x", labelsize=11.5)
-a0.set_title("A constant rule beats the adaptive rule\nat the adaptive rule's own job",
+a0.set_title("Validation picks the eventual best model\nlittle more often than a blind draw",
              fontsize=13, pad=10)
 
 # ---------------- right: within-cell rank correlation
@@ -74,18 +74,17 @@ a1.axvspan(-1.02, 0, color="#C44E52", alpha=0.07, zorder=0)
 a1.axvline(0, ls="--", lw=1.3, color="#666")
 
 m = rho.mean()
-a1.plot([m, m], [0, hmax * 1.06], lw=2.2, color="#D55E00", zorder=4)
-a1.annotate(f"mean ρ = {m:.2f}", xy=(m, hmax * 1.06), xytext=(m + 0.30, hmax * 1.30),
-            fontsize=13, color="#D55E00", va="center",
-            arrowprops=dict(arrowstyle="-", lw=1.2, color="#D55E00"))
+# the mean is marked above the bars, so nothing is drawn across them
+a1.plot([m], [hmax * 1.07], marker="v", ms=11, color="#D55E00", zorder=5, clip_on=False)
+a1.text(m + 0.05, hmax * 1.07, f"mean ρ = {m:.2f}", ha="left", va="center", fontsize=13, color="#D55E00")
 a1.text(-0.98, hmax * 1.30, f"negative in {1-pos:.0%}\nof cells", fontsize=11,
         color="#8a3a3a", ha="left", va="center")
-a1.text(1.00, hmax * 1.06, f"positive in {pos:.0%} of cells", fontsize=11,
+a1.text(1.00, hmax * 1.30, f"positive in {pos:.0%}\nof cells", fontsize=11,
         color="#3a5a8a", ha="right", va="center")
 a1.set_xlim(-1.02, 1.02)
 a1.set_xlabel("Within-cell rank correlation:  validation MAPE vs test MAPE")
 a1.set_ylabel("Cells")
-a1.set_title("Validation ranks the members almost at random\n(the same loss on both sides)",
+a1.set_title("Validation is a weak guide to the test ranking\n(the same loss on both sides)",
              fontsize=13, pad=10)
 
 for e in ("png", "pdf"):

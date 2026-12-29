@@ -47,7 +47,7 @@ ax.text(len(win) - 0.45, 20 + lead_pct * 0.015, "equal share (20%)",
 # leader reference -- annotation right-aligned and below the line, clear of bars and title
 ax.axhline(lead_pct, ls=":", lw=1.5, color="#D55E00", zorder=1)
 ax.text(len(win) - 0.45, lead_pct - lead_pct * 0.02,
-        f"always picking the portfolio leader: right {lead_pct:.0f}% of the time",
+        f"always picking CatBoost: right {lead_pct:.0f}% of the time",
         ha="right", va="top", fontsize=10.5, color="#D55E00")
 
 for r, cnt, p in zip(bars, win.values, pct):
@@ -55,7 +55,7 @@ for r, cnt, p in zip(bars, win.values, pct):
             f"{cnt}  ({p:.0f}%)", ha="center", va="bottom", fontsize=11.5, fontweight="bold")
 
 ax.set_ylabel("Cells where model is best (%)")
-ax.set_title("No single model dominates\nBest-model identity rotates across the 293 cells", pad=14)
+ax.set_title("No single model dominates\nThe best model differs across the 293 cells", pad=14)
 
 for e in ("png", "pdf"):
     fig.savefig(os.path.join(OUT, f"figure01.{e}"), bbox_inches="tight",

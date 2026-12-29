@@ -57,10 +57,15 @@ Or step by step:
 python code/core.py        # error diversity, Section 5.7
 python code/theta.py       # Theta benchmark
 python code/analysis.py    # leaderboard, tests, tails, units
-python code/figures.py     # all figures
-for n in 01 02 03 04 05 06 07 08 10; do python "code/figure${n}.py"; done
+python code/figures.py     # all figures (drafts)
 python code/supp_load.py   # must precede the other supp_* scripts
-for f in code/supp_*.py; do [ "$f" = "code/supp_load.py" ] || python "$f"; done
+for f in code/supp_*.py; do
+  case "$f" in code/supp_load.py|code/supp_extended_comparison.py|code/supp_selection_criteria.py|code/supp_covfree.py) ;; *) python "$f";; esac
+done
+python code/supp_extended_comparison.py # needs the outputs of supp_fforma.py and supp_univariate.py
+python code/supp_selection_criteria.py  # these two read results/percell_test_metrics_v2.csv
+python code/supp_covfree.py
+for n in 01 02 03 04 05 06 07 08 10 11; do python "code/figure${n}.py"; done
 ```
 
 Random seeds are fixed: bootstrap intervals use 4,000 series-clustered resamples with `numpy.random.default_rng(0)`, except the arithmetic-mean intervals of Table 1, which use 10,000. The intervals are therefore reproducible rather than merely similar. `run_all.sh` also pins `SOURCE_DATE_EPOCH`, which stops matplotlib stamping a build date into each PDF — one avoidable source of spurious diffs, though not the only one.
@@ -103,8 +108,16 @@ Two files in `results/` are deposited artefacts rather than pipeline outputs, be
 | `supp_tau.py` | Sensitivity of the screened rule to the competence floor tau (Caveats) |
 | `supp_stability.py` | Reproducibility of the test ranking across origins (Section 5.3); membership vs operator in the ablation (Section 5.8) |
 | `supp_fforma.py` | Feature-based benchmarks FFORMA and FFORMS, full-panel and accumulating, with sensitivity and loss checks. Needs `xgboost` and `tsfeatures`; caches features in `code/.cache/` |
+| `supp_univariate.py` | Univariate benchmarks without covariates (AutoTheta, AutoARIMA, AutoETS; `statsforecast`). Slow (about half an hour on four cores); caches each cell in `code/.cache/univariate/`. Writes `results/univariate_benchmarks.csv` |
+| `supp_extended_comparison.py` | Extended comparison: the sixteen-method leaderboard, pairwise tests, Friedman/Nemenyi, model confidence set, selection on untuned validation errors, tuning gap, reliability, hit rates, switching rule, calendar split, cells without a failed member and alternative benchmarks. Writes `results/*_v2.csv`, `untuned_selection.csv`, `tuning_gap.csv`, `switching_rule.csv`, `pool_curve.csv` |
+| `methods_v2.py` | Method list, labels and colours shared by the sixteen-method figures |
+| `figure11.py` | Accumulating selection minus the trimmed mean against pool size (LOWESS) |
 | `fitting/reproduce_forecasts.ipynb` | Regenerates `forecasts/` from the corpus on Google Colab and checks it against the deposit (not run by `run_all.sh`; see [What can and cannot be reproduced](#what-can-and-cannot-be-reproduced)) |
-The `supp_*` scripts print to stdout; `supp_tau.py` and `supp_fforma.py` also write files to `results/`.
+| `fitting/covariate_free_refit.ipynb` | Refits the five base models without the media-spend covariates on the 33-series subset (Google Colab, about 12–14 hours; resumable). Its output, unzipped into `results/covfree/`, is read by `supp_covfree.py` |
+| `select_covfree_subset.py` | Fixes the 33-series subset for the covariate-free refit (terciles of mean daily purchases, 11 per tercile, seed 20261214). Writes `data/covfree_subset.csv` |
+| `supp_covfree.py` | Compares the covariate-free refit with the deposited forecasts on the same cells: base-model accuracy, trimmed mean against per-series selection, hit rate and rank correlation, and the trimmed mean of all five against the best single model. Writes `results/covfree_percell.csv` and `results/covfree_summary.csv`; does nothing if `results/covfree/` is absent |
+| `supp_selection_criteria.py` | Accumulating portfolio selection with four kinds of pooled evidence and the switching rule for each, the base-rate rule (precision-select and precision-average, real time and full panel), combination against per-series selection for every subset of the base models, and baselines for the ranking diagnostics. Writes `results/selection_criteria.csv` and `results/model_subsets.csv` |
+The `supp_*` scripts print to stdout; `supp_tau.py`, `supp_fforma.py`, `supp_univariate.py` and `supp_extended_comparison.py` also write files to `results/`.
 
 ## Source data
 

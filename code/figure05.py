@@ -30,12 +30,16 @@ def boot_diff(x, y, series, fn, B=4000, seed=0):
     for b in range(B):
         idx = np.concatenate([members[i] for i in rng.integers(0, len(u), len(u))])
         out[b] = fn(x[idx]) - fn(y[idx])
-    return out.mean(), np.percentile(out, 2.5), np.percentile(out, 97.5)
+    pt = fn(x) - fn(y)
+    # basic (reverse-percentile) interval around the point estimate, the convention of the paper
+    return pt, 2 * pt - np.percentile(out, 97.5), 2 * pt - np.percentile(out, 2.5)
 
 
+# The maximum is left out: the bootstrap is not valid for sample maxima (most resamples
+# reproduce the observed difference exactly), so no interval is drawn for it.
 FNS = {"P90": lambda v: np.percentile(v, 90), "P95": lambda v: np.percentile(v, 95),
-       "P99": lambda v: np.percentile(v, 99), "Max": np.max}
-PANELS = [("catboost", "vs CatBoost (= global val-selected)"),
+       "P99": lambda v: np.percentile(v, 99)}
+PANELS = [("catboost", "vs CatBoost (= full-panel selection)"),
           ("sel_val", "vs per-series val-selected")]
 
 res = {}
@@ -62,9 +66,9 @@ for axi, (comp, title) in zip(axs, PANELS):
     axi.axvline(0, ls="--", lw=1.3, color="#333")
     axi.set_yticks(yp); axi.set_yticklabels(list(FNS))
     axi.set_xlim(*xlim)
-    axi.set_xlabel("Difference in tail RelMAE  (negative = ensemble better)")
+    axi.set_xlabel("Difference in tail RelMAE  (negative = trimmed mean better)")
     sub = "no interval excludes zero" if n_sig == 0 else \
-          f"{n_sig} of {len(rows)} intervals exclude zero"
+          f"{n_sig} of {len(rows)} intervals exclude{'s' if n_sig == 1 else ''} zero"
     axi.set_title(f"{title}\n{sub}", fontsize=12.5, pad=8)
 
 fig.suptitle("Tail differences with series-bootstrap 95% intervals", fontsize=15)

@@ -1,0 +1,17 @@
+,mcs_p
+ens_trimmed,1.0
+median5,0.918
+catboost,0.918
+fforma,0.918
+trimmed5,0.918
+ens_wtd,0.842
+ens_mean,0.764
+ens_screened,0.5545
+mean5,0.421
+fforms,0.27
+acc_sel,0.029
+sel_val,0.029
+bayesianpymc,0.02525
+prophet,0.001
+sarimax,0.001
+neuralprophet,0.00025

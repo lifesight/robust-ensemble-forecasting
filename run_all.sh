@@ -19,13 +19,18 @@ python code/theta.py
 echo "==> Leaderboard, significance tests, tail bootstraps, unit-of-aggregation checks"
 python code/analysis.py | tee results/analysis_console_output.txt
 
-echo "==> Figures"
-python code/figures.py
-for n in 01 02 03 04 05 06 07 08 10; do python "code/figure${n}.py"; done
-
 echo "==> Supplementary analyses"
 python code/supp_load.py
-for f in code/supp_*.py; do [ "$f" = "code/supp_load.py" ] || python "$f"; done
+for f in code/supp_*.py; do
+  case "$f" in code/supp_load.py|code/supp_extended_comparison.py|code/supp_selection_criteria.py|code/supp_covfree.py) ;; *) python "$f";; esac
+done
+python code/supp_extended_comparison.py   # needs supp_fforma.py and supp_univariate.py outputs
+python code/supp_selection_criteria.py    # reads results/percell_test_metrics_v2.csv from the line above
+python code/supp_covfree.py               # likewise; needs results/covfree/ (covariate-free refit)
+
+echo "==> Figures"
+python code/figures.py
+for n in 01 02 03 04 05 06 07 08 10 11; do python "code/figure${n}.py"; done
 
 echo "==> Paper"
 if command -v latexmk >/dev/null 2>&1; then

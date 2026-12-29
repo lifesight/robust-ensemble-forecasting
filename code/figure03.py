@@ -44,23 +44,23 @@ for axis in (a0.xaxis, a0.yaxis):
     axis.set_minor_locator(FixedLocator([]))
     axis.set_major_formatter(FixedFormatter([f"{t:g}" for t in ticks]))
 a0.set_xlabel("Per-series validation-selected model  (RelMAE)")
-a0.set_ylabel("Ensemble (Trimmed)  (RelMAE)")
+a0.set_ylabel("Trimmed mean  (RelMAE)")
 a0.text(0.24, 1.95, "selection better", fontsize=11.5, color="#888")
-a0.text(1.02, 0.215, "ensemble better", fontsize=11.5, color="#1a7a4f", fontweight="bold")
-a0.set_title(f"Combining beats choosing per series:\nensemble wins {wins} of {N} cells",
+a0.text(1.02, 0.215, "trimmed mean better", fontsize=11.5, color="#1a7a4f", fontweight="bold")
+a0.set_title(f"Combining beats choosing per series:\ntrimmed mean wins {wins} of {N} cells",
              fontsize=13, pad=10)
 
 # ---------------- right: distribution of the per-cell advantage
 a1 = ax[1]
 counts, _, _ = a1.hist(inside, bins=40, range=(-LIM, LIM), color="#1a7a4f", alpha=0.9)
 hmax = counts.max()
-a1.set_ylim(0, hmax * 1.30)
+a1.set_ylim(0, hmax * 1.32)
 a1.set_xlim(-LIM * 1.12, LIM * 1.12)
 a1.axvline(0, ls="--", lw=1.2, color="#666")
-a1.plot([d.mean(), d.mean()], [0, hmax * 1.05], lw=2.2, color="#D55E00", zorder=4)
-a1.annotate(f"mean {d.mean():+.3f}", xy=(d.mean(), hmax * 1.05),
-            xytext=(d.mean() + 0.13, hmax * 1.21), fontsize=12.5, color="#D55E00", va="center",
-            arrowprops=dict(arrowstyle="-", lw=1.2, color="#D55E00"))
+# the mean is marked above the bars, so nothing is drawn across them
+a1.plot([d.mean()], [hmax * 1.07], marker="v", ms=11, color="#D55E00", zorder=5, clip_on=False)
+a1.text(d.mean() + 0.025, hmax * 1.07, f"mean {d.mean():+.3f}", ha="left", va="center",
+        fontsize=12.5, color="#D55E00")
 # out-of-range cells reported rather than piled into the end bins
 for x, n_, ha, col in ((LIM * 1.10, hi_out, "right", "#1a7a4f"),
                        (-LIM * 1.10, lo_out, "left", "#8a3a3a")):
@@ -69,7 +69,7 @@ for x, n_, ha, col in ((LIM * 1.10, hi_out, "right", "#1a7a4f"),
                     arrowprops=dict(arrowstyle="->", lw=1.6, color=col))
         a1.text(x, hmax * 0.52, f"{n_} cells\nbeyond {'+' if x>0 else '−'}{LIM}",
                 ha=ha, va="bottom", fontsize=10.5, color=col)
-a1.set_xlabel("Ensemble advantage  (selection − ensemble)")
+a1.set_xlabel("Trimmed-mean advantage  (selection − trimmed mean)")
 a1.set_ylabel("Cells")
 a1.set_title("Per-cell advantage\n(bars show the ±0.5 range; wider cases counted on the margins)",
              fontsize=13, pad=10)

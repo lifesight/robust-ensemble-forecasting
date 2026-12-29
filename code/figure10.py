@@ -55,7 +55,7 @@ for (_, r), y in zip(V.iterrows(), yp):
     else:
         ax.scatter(r["diff"], y, s=120, facecolor="white", zorder=5, edgecolor=col,
                    linewidth=1.6, hatch="////")
-        ax.text(r.hi + 0.012, y, f"only {r.resamples} distinct resamples",
+        ax.text(max(r.hi, 0.0) + 0.012, y, f"only {r.resamples} distinct resamples",   # clear of the zero line
                 va="center", ha="left", fontsize=9, color="#8a3a3a")
 
 ax.axvline(0, ls="--", lw=1.3, color="#333")
@@ -64,8 +64,8 @@ ax.set_yticklabels([f"{r.vertical}  ({r.n} series)" for _, r in V.iterrows()])
 for t, (_, r) in zip(ax.get_yticklabels(), V.iterrows()):
     if not r.reliable:
         t.set_color("#8a3a3a")
-ax.set_xlabel("Mean RelMAE difference:  ensemble − CatBoost (= global val-selected)"
-              "   (negative = ensemble better)")
+ax.set_xlabel("Mean RelMAE difference:  trimmed mean − CatBoost (= full-panel selection)\n"
+              "negative = trimmed mean better")
 ax.set_xlim(ax.get_xlim()[0], ax.get_xlim()[1] * 1.05 + 0.16)
 
 handles = [
@@ -76,7 +76,7 @@ handles = [
     Line2D([], [], marker="o", ls="none", mfc="white", mec="#8a3a3a", mew=1.6, ms=10,
            label=f"fewer than {MIN_RELIABLE} series — bootstrap not interpretable"),
 ]
-ax.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.5, -0.13), ncol=3,
+ax.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.5, -0.19), ncol=3,
           fontsize=10.5, handletextpad=0.4, columnspacing=1.6)
 ax.set_title("Within-vertical difference with series-bootstrap 95% intervals\n"
              "Most intervals cross zero, and the smallest verticals cannot support an interval at all",

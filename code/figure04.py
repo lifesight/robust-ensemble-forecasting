@@ -17,28 +17,15 @@ mpl.rcParams.update({"figure.dpi":120,"savefig.dpi":300,"font.size":14,"font.fam
     "axes.spines.top":False,"axes.spines.right":False,"axes.grid":True,"grid.alpha":0.25,
     "axes.axisbelow":True,"legend.frameon":False,"axes.titlesize":16,"axes.labelsize":14})
 
-LABEL = {
-    "ens_trimmed": "Ensemble (Trimmed)",
-    "ens_wtd": "Ensemble (Weighted)",
-    "ens_mean": "Ensemble (Mean)",
-    "ens_screened": "Ensemble (Screened ≥2)",
-    "catboost": "CatBoost = Global val-selected",
-    "sel_val": "Per-series val-selected",
-    "bayesianpymc": "BayesianPyMC",
-    "neuralprophet": "NeuralProphet",
-    "prophet": "Prophet",
-    "sarimax": "SARIMAX",
-    "theta": "Theta",
-}
+from methods_v2 import LABEL, RANKED, load_v2
 REC = "ens_trimmed"
 
-pc = pd.read_csv(RESULTS / "percell_test_metrics.csv")
-piv = pc.pivot_table(index=["series", "origin"], columns="method", values="skill")
-ORDER = [m for m in piv.columns if m != "sel_global"]
+piv = load_v2()
+ORDER = list(RANKED)   # full-panel selection equals CatBoost and the switching rule equals the trimmed mean; both are left out
 # Cells within a series are not independent, so per-cell ranks are averaged within
 # series first and the test is run on the 99 series. This is the unit the paper's
-# headline comparisons use (Section 5.9) and it is the conservative choice: it
-# widens the critical difference from 0.88 to 1.52.
+# headline comparisons use and the conservative choice: with 16 methods it widens the
+# critical difference from 1.35 (cells) to 2.32 (series).
 Rcell = np.array([rankdata(r) for r in piv[ORDER].values])
 Rser = pd.DataFrame(Rcell, index=piv.index, columns=ORDER).groupby(level=0).mean()
 k, N = len(ORDER), len(Rser)
@@ -54,7 +41,7 @@ print(f"k={k} N={N} CD={CDv:.3f} p={p:.3g}")
 for nm, a_ in zip(names, av):
     print(f"  {a_:.3f}  {nm}")
 
-fig, ax = plt.subplots(figsize=(13.4, 5.6))
+fig, ax = plt.subplots(figsize=(16.5, 7.2))
 ax.set_axis_off()
 lo, hi, ay = 1, k, 0
 ax.plot([lo, hi], [ay, ay], color="black", lw=1.2)
