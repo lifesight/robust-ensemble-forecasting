@@ -33,6 +33,16 @@ print('  corr(log n_test, log n_train) = %.3f'%np.corrcoef(x1,x2)[0,1])
 R2=1-np.corrcoef(x1,x2)[0,1]**2; print('  VIF on both length terms = %.1f'%(1/R2))
 W=np.linalg.inv(V[1:,1:]); F=(b[1:]@W@b[1:])/2; print('  joint Wald F(2, %d clusters) = %.2f'%(nc,F))
 
+# The same regression with the refitted models' fit length (training plus validation) in place of training length
+bnd=pd.read_csv(RESULTS / "cell_split_boundaries.csv").set_index(['series','origin'])
+x3=np.log(ntr.loc[ix].values+bnd.reindex(ix).n_val.values)
+X3=np.column_stack([np.ones(len(y)),x1,x3]); b3=np.linalg.lstsq(X3,y,rcond=None)[0]; r3=y-X3@b3
+XtXi3=np.linalg.inv(X3.T@X3); S3=np.zeros((3,3))
+for u in np.unique(g):
+    m=g==u; v=X3[m].T@r3[m]; S3+=np.outer(v,v)
+V3=XtXi3@S3@XtXi3*adj; se3=np.sqrt(np.diag(V3)); F3=(b3[1:]@np.linalg.inv(V3[1:,1:])@b3[1:])/2
+print('  with fit length: log n_test t %+.2f, log n_fit t %+.2f, joint Wald F = %.2f (%d cells)'%(b3[1]/se3[1],b3[2]/se3[2],F3,len(y)))
+
 print('\n=== 1.8 CALENDAR-RESTRICTED GLOBAL SELECTION ===')
 d=D.reindex(pc.index); tstart=pd.to_datetime(d['start']); vend=tstart-pd.Timedelta(days=1)
 vi=val.reindex(pc.index)

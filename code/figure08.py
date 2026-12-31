@@ -26,7 +26,7 @@ M = list(RANKED)
 stat = pd.DataFrame({"mean": [piv[m].mean() for m in M],
                      "p90": [piv[m].quantile(.90) for m in M]}, index=M)
 
-ZOOM = [m for m in M if stat.loc[m, "mean"] <= 0.82]      # leading group + per-series selection
+ZOOM = [m for m in M if stat.loc[m, "mean"] <= 0.82]      # combinations, CatBoost, feature-based methods and both selection rules
 pad_x = (stat.loc[ZOOM, "mean"].max() - stat.loc[ZOOM, "mean"].min()) * 0.28
 pad_y = (stat.loc[ZOOM, "p90"].max() - stat.loc[ZOOM, "p90"].min()) * 0.30
 zx = (stat.loc[ZOOM, "mean"].min() - pad_x * 3.2, stat.loc[ZOOM, "mean"].max() + pad_x * 2.6)
@@ -59,14 +59,14 @@ for m in ["prophet", "neuralprophet", "sarimax", "bayesianpymc"]:
                 xytext=(10, -4), fontsize=10.5)
 a0.add_patch(Rectangle((zx[0], zy[0]), zx[1] - zx[0], zy[1] - zy[0], fill=False,
                        ec="#333", lw=1.2, ls="--", zorder=5))
-a0.annotate("leading group\n(right panel)", (zx[1], zy[1]), textcoords="offset points",
+a0.annotate("enlarged in\nthe right panel", (zx[1], zy[1]), textcoords="offset points",
             xytext=(28, -48), fontsize=10, color="#333",
             arrowprops=dict(arrowstyle="->", lw=1.1, color="#333"))
 a0.set_xlabel("Mean RelMAE  (typical accuracy → lower better)")
 a0.set_ylabel("90th-pct RelMAE  (tail risk → lower better)")
 a0.set_title("All sixteen methods", fontsize=13, pad=8)
 
-# ---------------- right: zoom on the leading group
+# ---------------- right: zoom on the methods with mean RelMAE <= 0.82
 a1 = axs[1]
 for m in ZOOM:
     a1.scatter(stat.loc[m, "mean"], stat.loc[m, "p90"], s=size(m), color=PALETTE[m],
@@ -78,7 +78,7 @@ for m in ZOOM:
 a1.set_xlim(*zx); a1.set_ylim(*zy)
 a1.set_xlabel("Mean RelMAE  (typical accuracy → lower better)")
 a1.set_ylabel("90th-pct RelMAE  (tail risk → lower better)")
-a1.set_title("Leading group, enlarged", fontsize=13, pad=8)
+a1.set_title("Methods with mean RelMAE of 0.82 or less, enlarged", fontsize=13, pad=8)
 
 fig.suptitle("Accuracy versus tail risk — bottom-left is best: accurate and dependable", fontsize=15)
 

@@ -376,3 +376,21 @@ for m in ["autotheta", "autoarima", "autoets"]:
           f"p90 {u.quantile(.9):.3f} max {u.max():.2f} beats {(u < 1).mean():.0%} | "
           f"trimmed better in {(d > 0).sum()}/293, p={stats.wilcoxon(d).pvalue:.1e}; "
           f"catboost better in {((u - L.catboost) > 0).sum()}/293")
+
+# ---------------------------------------------------------------- in-text checks ---
+# Figures quoted in the text that no table above prints. Print only; nothing is written.
+print("\n=== IN-TEXT FIGURES ===")
+raw = [mae(Y[c]["y"], pd.read_csv(FORECASTS / f"{c[0]}_origin{c[1]}.csv").prophet__yhat.to_numpy(float))
+       / mae(Y[c]["y"], Y[c]["nv"]) for c in CELLS]
+print(f"  Prophet mean RelMAE before clipping negative forecasts: {np.mean(raw):.3f} (after: {L.prophet.mean():.3f})")
+for m in ["trimmed5", "median5", "mean5"]:
+    d = L[m] - L.sel_val; s_ = pd.Series(d.values).groupby(SER).mean(); o_ = pd.Series(d.values).groupby(ORGS).mean()
+    print(f"  {m} vs per-series selection: better in {(d<0).sum()}/293 cells (p={stats.wilcoxon(d).pvalue:.1e}), "
+          f"{(s_<0).sum()}/99 series (p={stats.wilcoxon(s_).pvalue:.1e}), {(o_<0).sum()}/65 organisations (p={stats.wilcoxon(o_).pvalue:.1e})")
+orc = L[BASE].min(axis=1)
+for m in ["sel_val", "catboost"]:
+    d = ((L.ens_trimmed - orc) - (L[m] - orc)).to_numpy(); est = d.mean()
+    lo, hi = np.percentile(series_boot(d, np.mean), [2.5, 97.5])
+    print(f"  mean regret, trimmed minus {m}: {est:+.3f} [{2*est-hi:+.3f}, {2*est-lo:+.3f}] (basic series bootstrap)")
+k_ = L.ens_trimmed < orc
+print(f"  trimmed mean more accurate than every base model: {int(k_.sum())} cells ({k_.mean():.1%})")

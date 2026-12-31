@@ -20,7 +20,7 @@ data/        corpus, candidate manifest, and the summary losses the analysis rea
 forecasts/   per-cell, per-day forecasts for all 293 evaluated cells (297 files)
 results/     derived per-cell metrics, leaderboard, bootstrap and unit-level outputs
 code/        analysis and figure scripts; code/fitting/ regenerates the forecasts
-figures/     the ten figures as they appear in the paper (PNG + PDF)
+figures/     the eleven figures as they appear in the paper (PNG + PDF)
 paper/       LaTeX source and the PDF it builds
 ```
 
@@ -96,12 +96,12 @@ Two files in `results/` are deposited artefacts rather than pipeline outputs, be
 | `theta.py` | Theta benchmark per cell |
 | `analysis.py` | Tables 1, 2, 4 and 6; the leaderboard, tail bootstrap and unit-of-aggregation files |
 | `figures.py` | All figures; Figure 9 is final as produced here |
-| `figure01.py` … `figure10.py` | The final version of each remaining figure, overwriting the draft from `figures.py`. There is no `figure09.py` |
+| `figure01.py` … `figure11.py` | The final version of each remaining figure, overwriting the draft from `figures.py`. There is no `figure09.py` |
 | `supp_load.py` | Shared data load; caches the frames the other `supp_*` scripts read. Run first |
 | `supp_checks.py` | Cell counts and constant-rule setup (Section 5.3) |
 | `supp_constant_rules.py` | Table 3 |
 | `supp_ablation.py` | Table 5 and the tail differences of Section 5.5 |
-| `supp_horizon.py` | Horizon against training length (Section 5.6) |
+| `supp_horizon.py` | Horizon against training length and against fit length (Section 5.6) |
 | `supp_pooling.py` | Table 7 |
 | `supp_diversity.py` | Error diversity and trimmed-slot shares (Section 5.7) |
 | `supp_terciles.py` | Tercile breakdown behind Table 4 |
@@ -109,7 +109,7 @@ Two files in `results/` are deposited artefacts rather than pipeline outputs, be
 | `supp_stability.py` | Reproducibility of the test ranking across origins (Section 5.3); membership vs operator in the ablation (Section 5.8) |
 | `supp_fforma.py` | Feature-based benchmarks FFORMA and FFORMS, full-panel and accumulating, with sensitivity and loss checks. Needs `xgboost` and `tsfeatures`; caches features in `code/.cache/` |
 | `supp_univariate.py` | Univariate benchmarks without covariates (AutoTheta, AutoARIMA, AutoETS; `statsforecast`). Slow (about half an hour on four cores); caches each cell in `code/.cache/univariate/`. Writes `results/univariate_benchmarks.csv` |
-| `supp_extended_comparison.py` | Extended comparison: the sixteen-method leaderboard, pairwise tests, Friedman/Nemenyi, model confidence set, selection on untuned validation errors, tuning gap, reliability, hit rates, switching rule, calendar split, cells without a failed member and alternative benchmarks. Writes `results/*_v2.csv`, `untuned_selection.csv`, `tuning_gap.csv`, `switching_rule.csv`, `pool_curve.csv` |
+| `supp_extended_comparison.py` | Extended comparison: the sixteen-method leaderboard, pairwise tests, Friedman/Nemenyi, model confidence set, selection on untuned validation errors, tuning gap, reliability, hit rates, switching rule, calendar split, cells without a failed member, alternative benchmarks and the in-text figures no table prints. Writes `results/*_v2.csv`, `untuned_selection.csv`, `tuning_gap.csv`, `switching_rule.csv`, `pool_curve.csv` |
 | `methods_v2.py` | Method list, labels and colours shared by the sixteen-method figures |
 | `figure11.py` | Accumulating selection minus the trimmed mean against pool size (LOWESS) |
 | `fitting/reproduce_forecasts.ipynb` | Regenerates `forecasts/` from the corpus on Google Colab and checks it against the deposit (not run by `run_all.sh`; see [What can and cannot be reproduced](#what-can-and-cannot-be-reproduced)) |
@@ -117,7 +117,8 @@ Two files in `results/` are deposited artefacts rather than pipeline outputs, be
 | `select_covfree_subset.py` | Fixes the 33-series subset for the covariate-free refit (terciles of mean daily purchases, 11 per tercile, seed 20261214). Writes `data/covfree_subset.csv` |
 | `supp_covfree.py` | Compares the covariate-free refit with the deposited forecasts on the same cells: base-model accuracy, trimmed mean against per-series selection, hit rate and rank correlation, and the trimmed mean of all five against the best single model. Writes `results/covfree_percell.csv` and `results/covfree_summary.csv`; does nothing if `results/covfree/` is absent |
 | `supp_selection_criteria.py` | Accumulating portfolio selection with four kinds of pooled evidence and the switching rule for each, the base-rate rule (precision-select and precision-average, real time and full panel), combination against per-series selection for every subset of the base models, and baselines for the ranking diagnostics. Writes `results/selection_criteria.csv` and `results/model_subsets.csv` |
-The `supp_*` scripts print to stdout; `supp_tau.py`, `supp_fforma.py`, `supp_univariate.py` and `supp_extended_comparison.py` also write files to `results/`.
+
+The `supp_*` scripts print to stdout; `supp_tau.py`, `supp_fforma.py`, `supp_univariate.py`, `supp_extended_comparison.py`, `supp_selection_criteria.py` and `supp_covfree.py` also write files to `results/`.
 
 ## Source data
 
@@ -159,6 +160,10 @@ Per cell per model, the validation and test losses emitted during base-model fit
 
 A cleaned copy of the same run summary, read by `code/theta.py`, `code/analysis.py` (for window lengths) and `code/supp_load.py`. It lacks two rows that `validation_summary.csv` has. One is Prophet for series `caf6f0773a` at origin 0: the main pipeline is unaffected and evaluates all 293 cells, but the supplementary analyses built on `supp_load.py` use 292, which moves the matched-loss hit rate of Section 5.3 from 25.9% to 26.0%, and `code/supp_checks.py` reports the count. The other is an interval-summary row (`bayesianpymc__interval`, series `c8c1146aee`, origin 2) that carries no losses and is read by no script.
 
+### `data/covfree_subset.csv`
+
+The 33 series of the covariate-free refit, written by `code/select_covfree_subset.py`: series, purchase tercile, mean daily purchases, vertical and organisation.
+
 ### `forecasts/{series}_origin{k}.csv`
 
 One file per cell (series × rolling origin), 297 files, of which 293 have complete forecasts from all five base models and are the evaluated set. Columns: `ds`, `actual`, `naive`, and `{model}__yhat` for each of `prophet`, `catboost`, `sarimax`, `neuralprophet`, `bayesianpymc`, plus the precomputed `ens_mean__yhat`, `ens_wtd__yhat`, `trimmed_mean__yhat`.
@@ -182,6 +187,18 @@ Forecasts are stored **before** the non-negativity constraint of Section 4.2. Ap
 | `fforma_percell.csv` | Per cell: RelMAE of FFORMA and FFORMS (full-panel and accumulating) next to the trimmed mean, CatBoost and per-series selection; pool size; full-panel FFORMA weights; the FFORMS pick. |
 | `fforma_summary.csv` | Summary statistics for those methods and paired Wilcoxon tests against the three references at cell, series and organisation level. |
 | `analysis_console_output.txt` | Full console output of the analysis run. |
+| `percell_test_metrics_v2.csv` | Per cell: test RelMAE of the sixteen ranked methods, with the accumulating rule's pool size, pick and switching-rule columns. |
+| `leaderboard_v2.csv` | The sixteen-method leaderboard: mean, geometric mean, quantiles, max, beats-naive rate, regret, average rank and bootstrap intervals. |
+| `pairwise_v2.csv` | Wilcoxon comparisons of the trimmed mean with each method at cell, series and organisation level, with Holm-adjusted p-values for the primary family. |
+| `mcs_v2.csv` | Model confidence set p-value of each method. |
+| `untuned_selection.csv`, `tuning_gap.csv` | Selection on untuned validation errors, and tuned against untuned validation MAPE, on the 194 cells at origins 2 and 3. |
+| `switching_rule.csv` | The switching rule with pooled tuned validation MAPE at k = 1, 2, 3. |
+| `pool_curve.csv` | LOWESS smooth of the trimmed mean minus accumulating selection against pool size, plotted in `figures/figure11`. |
+| `selection_criteria.csv` | Accumulating selection under four kinds of pooled evidence, the base-rate rule and the pooled win-share weights. |
+| `model_subsets.csv` | Combination against per-series selection and CatBoost for every subset of two or more base models. |
+| `univariate_benchmarks.csv` | Per cell: test RelMAE of AutoTheta, AutoARIMA and AutoETS (damped). |
+| `covfree/` | Output of the covariate-free refit: per-period forecasts and summary losses for each of the 33 series, and the environment (`pip_freeze.txt`). |
+| `covfree_percell.csv`, `covfree_summary.csv` | Per-cell and summary comparison of the runs with and without spend on the 98 cells complete in both. |
 
 ## Table and figure map
 

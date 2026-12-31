@@ -1,5 +1,5 @@
 """Supplementary figure: trimmed mean minus accumulating portfolio selection, by pool size,
-with a LOWESS smooth. Negative values favour the trimmed mean, as elsewhere in the paper.
+with a LOWESS smooth. Negative values favor the trimmed mean, as elsewhere in the paper.
 """
 import os
 import numpy as np, pandas as pd, matplotlib as mpl, matplotlib.pyplot as plt
@@ -26,7 +26,7 @@ ax.set_ylabel("RelMAE difference\n(trimmed mean − accumulating selection)")
 
 n_out = int(((d < -0.6) | (d > 0.35)).sum())
 ax.set_title("Accumulating selection trails the trimmed mean at every pool size\n"
-             f"({n_out} cells lie outside the plotted range; negative values favour the trimmed mean)",
+             f"({n_out} cells lie outside the plotted range; negative values favor the trimmed mean)",
              pad=10, fontsize=14)
 ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.17), ncol=2, frameon=False)
 for e in ("png", "pdf"):
